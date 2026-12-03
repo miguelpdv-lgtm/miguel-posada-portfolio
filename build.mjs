@@ -119,6 +119,8 @@ if (!existsSync(join(OUT, 'assets', 'ratio-800.webp'))) throw new Error('Falta a
 const broken = [];
 for (const f of walk(OUT).filter(p => p.endsWith('.html'))) {
   for (const [, href] of read(f).matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+    // Skip Vercel-specific paths that are provided at runtime
+    if (href.startsWith('/_vercel/')) continue;
     const t = join(OUT, decodeURIComponent(href));
     if (!existsSync(t) || (statSync(t).isDirectory() && !existsSync(join(t, 'index.html')))) broken.push(`${f} → ${href}`);
   }
